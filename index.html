@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ポケスリ アメBank</title>
+  <meta name="theme-color" content="#FAF9F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="アメBank" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #F4F1EA;
+      --border: #E7E2D8;
+      --border-strong: #D6CFC2;
+
+      --text: #1F2933;
+      --text-sub: #54606B;
+      --text-muted: #7F8A96;
+
+      /* Harmonized Nordic Holiday Accents */
+      --pine: #2D6A4F;
+      --pine-hover: #23553E;
+      --pine-soft: #EBF4EF;
+      --pine-border: #B9DAC8;
+
+      --berry: #C44536;
+      --berry-soft: #FDF0EE;
+      --berry-border: #F1C4BE;
+
+      --gold: #B88728;
+      --gold-bright: #C89B3C;
+      --gold-soft: #FBF5E6;
+      --gold-border: #ECDAB0;
+
+      --radius-lg: 15px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(31, 41, 51, 0.05), 0 1px 2px rgba(31, 41, 51, 0.03);
+      --shadow-md: 0 6px 20px rgba(31, 41, 51, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "BIZ UDPGothic", "BIZ UDGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    /* Sticky Top Chrome */
+    .sticky-shell {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #FFFDF3;
+      border: 1px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.01em;
+    }
+
+    @media (min-width: 560px) {
+      .brand-title { font-size: 18px; }
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: var(--pine);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 6px rgba(45, 106, 79, 0.22);
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-primary:hover { background: var(--pine-hover); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 8px;
+      padding-bottom: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .summary-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding-bottom: 12px;
+      }
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .summary-card.over-budget {
+      border-color: var(--berry-border);
+      background: var(--berry-soft);
+    }
+
+    .summary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .summary-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .summary-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .mode-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--pine-soft);
+      color: var(--pine);
+      border: 1px solid var(--pine-border);
+      white-space: nowrap;
+    }
+
+    .mode-pill.mini {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--gold-border);
+    }
+
+    .mode-pill.normal {
+      background: var(--surface-subtle);
+      color: var(--text-sub);
+      border-color: var(--border);
+    }
+
+    .gear-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-sub);
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .gear-btn:hover {
+      border-color: var(--pine);
+      color: var(--pine);
+      background: var(--pine-soft);
+    }
+
+    .summary-value-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .val-with-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .summary-big {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    @media (min-width: 640px) {
+      .summary-big { font-size: 23px; }
+    }
+
+    .summary-big.over {
+      color: var(--berry);
+    }
+
+    .summary-denom {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    .summary-rem-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .summary-rem-badge.over {
+      background: var(--berry);
+      color: #FFFFFF;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 5px 0 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--pine);
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.2s ease;
+    }
+
+    .progress-fill.over {
+      background: var(--berry);
+    }
+
+    .summary-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+      flex-wrap: wrap;
+    }
+
+    .summary-sub-row strong {
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .shard-val-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin: 2px 0 4px;
+    }
+
+    .shard-big {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--gold);
+      word-break: break-all;
+    }
+
+    @media (min-width: 640px) {
+      .shard-big { font-size: 23px; }
+    }
+
+    /* Main Section */
+    main {
+      padding: 10px 0 72px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .filter-btn.active {
+      background: var(--surface);
+      color: var(--pine);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sort-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sort-select {
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background-color: var(--surface);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2354606B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 7px center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 22px 5px 9px;
+      cursor: pointer;
+      outline: none;
+      height: 30px;
+    }
+
+    .sort-select:focus {
+      border-color: var(--pine);
+    }
+
+    .sort-dir-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sort-dir-btn:hover {
+      border-color: var(--pine);
+      color: var(--pine);
+      background: var(--pine-soft);
+    }
+
+    /* Cards Grid: 1 col mobile, 2 cols desktop */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    @media (min-width: 768px) {
+      .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    .poke-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .poke-card.is-done {
+      border-color: var(--pine-border);
+      background: #F6FBF8;
+    }
+
+    /* Colored Card Header */
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--hdr-bg, #F4F1EA);
+      border-bottom: 1px solid var(--hdr-border, var(--border));
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .poke-card.is-collapsed .card-header {
+      border-bottom: none;
+    }
+
+    .collapse-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--hdr-ink, var(--text-sub));
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, background 0.15s ease;
+    }
+
+    .collapse-btn:hover {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .poke-card.is-collapsed .collapse-btn svg {
+      transform: rotate(-90deg);
+    }
+
+    .name-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      padding: 2px 5px;
+      border-radius: 6px;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .name-input:hover {
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .name-input:focus {
+      background: #FFFFFF;
+      border-color: var(--pine);
+      box-shadow: 0 0 0 2px rgba(45, 106, 79, 0.14);
+    }
+
+    .collapsed-lv-pill {
+      display: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(31, 41, 51, 0.12);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .poke-card.is-collapsed .collapsed-lv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .collapsed-done-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--pine);
+      color: #FFFFFF;
+      font-size: 9px;
+    }
+
+    .exp-type-select {
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 18px 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(31, 41, 51, 0.14);
+      background-color: rgba(255, 255, 255, 0.82);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 24 24' fill='none' stroke='%2354606B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+      color: var(--text-sub);
+      cursor: pointer;
+      outline: none;
+      flex-shrink: 0;
+    }
+
+    .exp-type-select.type-pseudo { color: #9C6D14; border-color: #E2C686; }
+    .exp-type-select.type-legend { color: #A63326; border-color: #E8B1AA; }
+    .exp-type-select.type-mythic { color: #6F3E74; border-color: #D4B5D8; }
+
+    .icon-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--text);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--berry-soft);
+      color: var(--berry);
+    }
+
+    /* Card Body */
+    .card-body {
+      padding: 10px 11px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .poke-card.is-collapsed .card-body {
+      display: none;
+    }
+
+    /* Compact 3-column Stats Row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: 0.85fr 1.05fr 1.1fr;
+      gap: 6px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .field-label small {
+      font-weight: 400;
+      color: var(--text-muted);
+      font-size: 9.5px;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 7px;
+      height: 34px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .input-box:focus-within {
+      background: #FFFFFF;
+      border-color: var(--pine);
+      box-shadow: 0 0 0 2px rgba(45, 106, 79, 0.12);
+    }
+
+    .input-prefix, .input-suffix {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .input-prefix { margin-right: 3px; }
+    .input-suffix { margin-left: 3px; }
+
+    .num-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nature-select {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2354606B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 7px center;
+      padding: 0 22px 0 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .nature-select.nat-up {
+      color: var(--berry);
+      background-color: var(--berry-soft);
+      border-color: var(--berry-border);
+    }
+
+    .nature-select.nat-down {
+      color: #36577A;
+      background-color: #EEF3F8;
+      border-color: #C5D5E6;
+    }
+
+    .nature-select:focus {
+      border-color: var(--pine);
+      box-shadow: 0 0 0 2px rgba(45, 106, 79, 0.12);
+    }
+
+    /* Plan Mode Section */
+    .plan-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+      width: 100%;
+    }
+
+    .mode-switch-btn {
+      flex: 1;
+      appearance: none;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      padding: 4px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-switch-btn.active {
+      background: var(--pine);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .plan-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .plan-input-row .input-box {
+      flex: 1;
+      background: #FFFFFF;
+      height: 36px;
+    }
+
+    .quick-chips {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: nowrap;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 7px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--pine);
+      color: var(--pine);
+      background: var(--pine-soft);
+    }
+
+    .chip-btn:active { transform: scale(0.95); }
+
+    .chip-btn.active-target {
+      background: var(--pine-soft);
+      border-color: var(--pine-border);
+      color: var(--pine);
+    }
+
+    /* Result Strip */
+    .result-strip {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .poke-card.is-done .result-strip {
+      background: var(--pine-soft);
+      border-color: var(--pine-border);
+    }
+
+    .res-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .res-lv-line {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .res-arrow {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .res-lv-end {
+      color: var(--pine);
+      font-size: 17px;
+    }
+
+    .res-lv-gain {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pine);
+      background: #FFFFFF;
+      border: 1px solid var(--pine-border);
+      padding: 0 6px;
+      border-radius: 999px;
+    }
+
+    .res-sub {
+      font-size: 10.5px;
+      color: var(--text-sub);
+    }
+
+    .res-sub.warn {
+      color: var(--berry);
+      font-weight: 700;
+    }
+
+    .res-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+    }
+
+    .res-shards {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .res-candy-used {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* Done Toggle Footer */
+    .done-btn {
+      appearance: none;
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .done-btn:hover {
+      border-color: var(--pine);
+      color: var(--pine);
+      background: var(--pine-soft);
+    }
+
+    .done-btn.checked {
+      background: var(--pine);
+      border-color: var(--pine);
+      color: #FFFFFF;
+    }
+
+    .done-btn.checked:hover {
+      background: var(--pine-hover);
+    }
+
+    /* Empty State */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-sub);
+    }
+
+    .empty-state p {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    /* Modal Backdrop & Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 41, 51, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .preset-card {
+      appearance: none;
+      text-align: left;
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .preset-card:hover { border-color: var(--pine-border); }
+
+    .preset-card.active {
+      background: var(--pine-soft);
+      border-color: var(--pine);
+    }
+
+    .preset-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .preset-desc {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .modal-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin: 0 0 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--pine);
+      color: var(--pine);
+      background: var(--pine-soft);
+    }
+
+    .btn-secondary.danger {
+      color: var(--berry);
+      border-color: var(--berry-border);
+      background: var(--berry-soft);
+    }
+
+    .import-area {
+      width: 100%;
+      min-height: 70px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 11.5px;
+      background: var(--bg);
+      color: var(--text);
+      resize: vertical;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .confirm-box {
+      background: var(--berry-soft);
+      border: 1px solid var(--berry-border);
+      border-radius: 10px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .confirm-box.show { display: flex; }
+
+    .confirm-box p {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--berry);
+    }
+  </style>
+</head>
+<body>
+  <div class="sticky-shell">
+    <div class="container">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <!-- Brand Handy Candy SVG Icon (Pokémon Sleep style) -->
+            <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+              <defs>
+                <radialGradient id="candyBodyBrand" cx="38%" cy="32%" r="70%">
+                  <stop offset="0%" stop-color="#FFF26B"/>
+                  <stop offset="55%" stop-color="#FFB92E"/>
+                  <stop offset="100%" stop-color="#F26B3A"/>
+                </radialGradient>
+              </defs>
+              <!-- Bottom-left mint wrapper -->
+              <path d="M7.8 15.8L3.4 17.4C2.4 17.8 2.2 19.0 3.0 19.7L4.4 20.9L4.6 22.3C4.8 23.4 6.0 23.9 6.9 23.2L11.2 19.8Z" fill="#4DD2A8" stroke="#B93848" stroke-width="1.4" stroke-linejoin="round"/>
+              <!-- Top-right coral-red wrapper -->
+              <path d="M16.8 8.2L21.0 4.8C21.9 4.1 23.1 4.6 23.3 5.7L23.5 7.1L24.9 8.3C25.7 9.0 25.5 10.2 24.5 10.6L20.1 12.2Z" fill="#EC6D78" stroke="#B93848" stroke-width="1.4" stroke-linejoin="round"/>
+              <!-- Main plump candy body -->
+              <circle cx="14" cy="14" r="7.4" fill="url(#candyBodyBrand)" stroke="#B93848" stroke-width="1.5"/>
+              <!-- Specular highlight -->
+              <ellipse cx="11.2" cy="10.8" rx="2.1" ry="1.1" transform="rotate(-32 11.2 10.8)" fill="#FFFFFF" opacity="0.65"/>
+              <!-- Center star -->
+              <path d="M15.1 11.3L16.0 13.1L18.0 13.4L16.5 14.8L16.9 16.8L15.1 15.8L13.3 16.8L13.7 14.8L12.2 13.4L14.2 13.1Z" fill="#FFFDF5"/>
+            </svg>
+          </div>
+          <h1 class="brand-title">ポケスリ アメBank</h1>
+        </div>
+        <button type="button" id="addPokeBtn" class="btn-primary">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          ポケモン追加
+        </button>
+      </header>
+
+      <section class="summary-grid" aria-label="リソース合計サマリー">
+        <div class="summary-card" id="candySummaryCard">
+          <div class="summary-head">
+            <div class="summary-label-wrap">
+              <span class="summary-label">アメ</span>
+              <span class="mode-pill" id="activeModePill">ホリデー 5倍</span>
+            </div>
+            <button type="button" id="openSettingsBtn" class="gear-btn" title="モード・上限設定" aria-label="モード・上限設定を開く">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="summary-value-row">
+            <div class="val-with-icon">
+              <svg width="20" height="20" viewBox="0 0 28 28" fill="none" aria-hidden="true" style="flex-shrink:0;">
+                <defs>
+                  <radialGradient id="candyBodySum" cx="38%" cy="32%" r="70%">
+                    <stop offset="0%" stop-color="#FFF26B"/>
+                    <stop offset="55%" stop-color="#FFB92E"/>
+                    <stop offset="100%" stop-color="#F26B3A"/>
+                  </radialGradient>
+                </defs>
+                <path d="M7.8 15.8L3.4 17.4C2.4 17.8 2.2 19.0 3.0 19.7L4.4 20.9L4.6 22.3C4.8 23.4 6.0 23.9 6.9 23.2L11.2 19.8Z" fill="#4DD2A8" stroke="#B93848" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M16.8 8.2L21.0 4.8C21.9 4.1 23.1 4.6 23.3 5.7L23.5 7.1L24.9 8.3C25.7 9.0 25.5 10.2 24.5 10.6L20.1 12.2Z" fill="#EC6D78" stroke="#B93848" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="14" cy="14" r="7.4" fill="url(#candyBodySum)" stroke="#B93848" stroke-width="1.6"/>
+                <ellipse cx="11.2" cy="10.8" rx="2.0" ry="1.0" transform="rotate(-32 11.2 10.8)" fill="#FFFFFF" opacity="0.65"/>
+                <path d="M15.1 11.3L16.0 13.1L18.0 13.4L16.5 14.8L16.9 16.8L15.1 15.8L13.3 16.8L13.7 14.8L12.2 13.4L14.2 13.1Z" fill="#FFFDF5"/>
+              </svg>
+              <div>
+                <span class="summary-big tabular" id="totalCandyVal">0</span><span class="summary-denom tabular" id="candyCapDenom">/ 3,500</span>
+              </div>
+            </div>
+            <span class="summary-rem-badge tabular" id="candyRemBadge">残り 3,500</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="candyProgressFill" style="width: 0%;"></div>
+          </div>
+          <div class="summary-sub-row tabular">
+            <span>完了 <strong id="doneCandyVal">0</strong></span>
+            <span>予定 <strong id="todoCandyVal">0</strong></span>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-head">
+            <span class="summary-label">ゆめのかけら</span>
+          </div>
+          <div class="shard-val-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;">
+              <path d="M12 2.4L20.4 12L12 21.6L3.6 12Z" fill="#FFB319" stroke="#B85D0E" stroke-width="1.6" stroke-linejoin="round"/>
+              <polygon points="12,3.4 4.8,12 12,12" fill="#FFF269"/>
+              <polygon points="12,3.4 19.2,12 12,12" fill="#FFD13B"/>
+              <polygon points="12,20.6 4.8,12 12,12" fill="#FFA726"/>
+              <polygon points="12,20.6 19.2,12 12,12" fill="#EB7B14"/>
+              <path d="M12 2.4L20.4 12L12 21.6L3.6 12Z" fill="none" stroke="#B85D0E" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+            <span class="shard-big tabular" id="totalShardVal">0</span>
+          </div>
+          <div class="summary-sub-row tabular">
+            <span>完了 <strong id="doneShardVal">0</strong></span>
+            <span>残り <strong id="todoShardVal">0</strong></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+      <div class="toolbar">
+        <div class="filter-group" role="tablist" aria-label="表示フィルタ">
+          <button type="button" class="filter-btn active" data-filter="all" id="filterAll">All (0)</button>
+          <button type="button" class="filter-btn" data-filter="todo" id="filterTodo">Todo (0)</button>
+          <button type="button" class="filter-btn" data-filter="done" id="filterDone">Done (0)</button>
+        </div>
+
+        <div class="sort-group" aria-label="並び替え">
+          <select id="sortKeySelect" class="sort-select" aria-label="並び替え項目">
+            <option value="added">登録順</option>
+            <option value="level">レベル順</option>
+            <option value="name">名前順</option>
+            <option value="dex">図鑑番号順</option>
+          </select>
+          <button type="button" id="sortDirBtn" class="sort-dir-btn" title="昇順・降順を切替" aria-label="昇順・降順を切替">↓</button>
+        </div>
+      </div>
+
+      <div class="card-grid" id="cardGrid"></div>
+    </div>
+  </main>
+
+  <datalist id="pokemonNameList"></datalist>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="settingsTitle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          ブーストモード・設定
+        </h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="閉じる">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div>
+        <div class="modal-section-title">ブーストモード切替</div>
+        <div class="preset-list" id="presetList">
+          <button type="button" class="preset-card" data-mode="holiday">
+            <div class="preset-title"><span>ホリデーアメブースト</span><span class="mode-pill">5倍 / 3,500個</span></div>
+            <div class="preset-desc">獲得EXP 2倍・ゆめのかけら消費 5倍・1日500個 × 7日間</div>
+          </button>
+          <button type="button" class="preset-card" data-mode="mini">
+            <div class="preset-title"><span>ミニアメブースト</span><span class="mode-pill mini">4倍 / 350個</span></div>
+            <div class="preset-desc">獲得EXP 2倍・ゆめのかけら消費 4倍・1日50個 × 7日間</div>
+          </button>
+          <button type="button" class="preset-card" data-mode="normal">
+            <div class="preset-title"><span>通常育成（ブーストなし）</span><span class="mode-pill normal">1倍 / 上限なし</span></div>
+            <div class="preset-desc">獲得EXP 1倍・ゆめのかけら消費 1倍</div>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="modal-section-title">アメ上限数のカスタム（0で上限なし）</div>
+        <div class="input-box">
+          <input type="number" inputmode="numeric" min="0" max="99999" id="customCapInput" class="num-input" />
+          <span class="input-suffix">個</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="modal-section-title">データ移行・バックアップ（JSON）</div>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button type="button" class="btn-secondary" id="copyJsonBtn">JSONをコピー</button>
+          <button type="button" class="btn-secondary" id="toggleImportBtn">JSONを読み込む</button>
+        </div>
+        <div id="importPanel" style="display:none; flex-direction:column; gap:6px;">
+          <textarea id="importTextarea" class="import-area" placeholder="ここにコピーしたJSONを貼り付け"></textarea>
+          <button type="button" class="btn-primary" id="applyImportBtn" style="justify-content:center;">このデータで復元</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="modal-section-title">リセット</div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="loadSampleBtn">サンプルに戻す</button>
+          <button type="button" class="btn-secondary danger" id="clearAllTriggerBtn">すべて削除</button>
+        </div>
+        <div class="confirm-box" id="clearConfirmBox" style="margin-top:8px;">
+          <p>登録済みのポケモンをすべて削除しますか？</p>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="cancelClearBtn">キャンセル</button>
+            <button type="button" class="btn-secondary danger" id="confirmClearBtn">削除する</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. Verified Game Data (Pokémon Sleep Ver.3.6.0–3.10.0, Dec 2026)
+      // ============================================================
+      const MAX_LEVEL = 70;
+
+      const EXP_TABLE = {
+        normal: [
+          0,
+          54, 71, 108, 128, 164, 202, 244, 274, 315, 345,
+          376, 407, 419, 429, 440, 454, 469, 483, 497, 515,
+          537, 558, 579, 600, 622, 643, 665, 686, 708, 729,
+          748, 766, 785, 803, 821, 839, 857, 875, 893, 910,
+          928, 945, 963, 980, 997, 1015, 1032, 1049, 1066, 1362,
+          1562, 1747, 1946, 2195, 2279, 2404, 2533, 2666, 2806, 2865,
+          2922, 2977, 3029, 3077, 3095, 3116, 3144, 3189, 3255
+        ],
+        pseudo: [
+          0,
+          81, 107, 162, 192, 246, 303, 366, 411, 472, 518,
+          564, 610, 629, 643, 660, 681, 704, 724, 746, 772,
+          806, 837, 868, 900, 933, 965, 997, 1029, 1062, 1094,
+          1122, 1149, 1177, 1205, 1231, 1259, 1285, 1313, 1339, 1365,
+          1392, 1418, 1444, 1470, 1496, 1522, 1548, 1574, 1599, 2042,
+          2344, 2620, 2919, 3293, 3419, 3605, 3799, 4000, 4209, 4297,
+          4383, 4465, 4543, 4617, 4642, 4674, 4716, 4783, 4883
+        ],
+        legend: [
+          0,
+          97, 128, 194, 231, 295, 364, 439, 493, 567, 621,
+          677, 732, 755, 772, 792, 817, 844, 870, 894, 927,
+          967, 1004, 1042, 1080, 1120, 1157, 1197, 1235, 1275, 1312,
+          1346, 1379, 1413, 1445, 1478, 1510, 1543, 1575, 1607, 1638,
+          1671, 1701, 1733, 1764, 1795, 1827, 1857, 1889, 1918, 2451,
+          2813, 3145, 3501, 3952, 4103, 4327, 4558, 4800, 5051, 5157,
+          5259, 5358, 5452, 5539, 5571, 5609, 5659, 5740, 5859
+        ],
+        mythic: [
+          0,
+          119, 156, 238, 281, 361, 444, 537, 603, 693, 759,
+          827, 896, 921, 944, 968, 999, 1032, 1062, 1094, 1133,
+          1181, 1228, 1274, 1320, 1368, 1415, 1463, 1509, 1557, 1604,
+          1646, 1685, 1727, 1767, 1806, 1846, 1885, 1925, 1965, 2002,
+          2041, 2079, 2119, 2156, 2193, 2233, 2271, 2307, 2346, 2995,
+          3438, 3843, 4280, 4830, 5015, 5288, 5572, 5866, 6173, 6303,
+          6428, 6549, 6664, 6770, 6809, 6855, 6917, 7015, 7161
+        ]
+      };
+
+      const SHARD_COST = [
+        0,
+        14, 18, 22, 27, 30, 34, 39, 44, 48, 50,
+        52, 53, 56, 59, 62, 66, 68, 71, 74, 78,
+        81, 85, 88, 92, 95, 100, 105, 111, 117, 122,
+        126, 130, 136, 143, 151, 160, 167, 174, 184, 192,
+        201, 211, 221, 227, 236, 250, 264, 279, 295, 309,
+        323, 338, 356, 372, 391, 437, 486, 538, 593, 651,
+        698, 750, 804, 866, 932, 1004, 1084, 1173, 1272
+      ];
+
+      // Non-standard EXP type dictionary (all 18 non-standard Pokémon as of Dec 2026)
+      const SPECIAL_EXP_MAP = {
+        'ミニリュウ': 'pseudo', 'ハクリュー': 'pseudo', 'カイリュー': 'pseudo',
+        'ヨーギラス': 'pseudo', 'サナギラス': 'pseudo', 'バンギラス': 'pseudo',
+        'タツベイ': 'pseudo', 'コモルー': 'pseudo', 'ボーマンダ': 'pseudo',
+        'ライコウ': 'legend', 'エンテイ': 'legend', 'スイクン': 'legend',
+        'クレセリア': 'legend', 'ラティアス': 'legend', 'ラティオス': 'legend',
+        'ミュウツー': 'legend',
+        'ダークライ': 'mythic', 'ミュウ': 'mythic'
+      };
+
+      // Harmonized low-saturation pastel header themes for all 18 Pokémon types
+      const TYPE_THEMES = {
+        normal:   { bg: '#F2F0EB', border: '#E0DBD0', ink: '#5C574D' },
+        fire:     { bg: '#FCEFE9', border: '#F0D1C3', ink: '#9E4B2B' },
+        water:    { bg: '#ECF4FA', border: '#C7DDF0', ink: '#2F6591' },
+        grass:    { bg: '#ECF5EE', border: '#C3DEC9', ink: '#2D6A4F' },
+        electric: { bg: '#FCF6E3', border: '#EDE0B4', ink: '#8F6F16' },
+        ice:      { bg: '#EBF7F9', border: '#C2E3E8', ink: '#2B6E7A' },
+        fighting: { bg: '#FAEDED', border: '#EBC9C9', ink: '#9A3D3D' },
+        poison:   { bg: '#F4EEF7', border: '#DECBE6', ink: '#6F4280' },
+        ground:   { bg: '#F7F1E7', border: '#E6D6BE', ink: '#85602B' },
+        flying:   { bg: '#EFF2FA', border: '#CED7EE', ink: '#445A94' },
+        psychic:  { bg: '#FAEEF4', border: '#EBC8DA', ink: '#943F69' },
+        bug:      { bg: '#F2F6E9', border: '#D5E2BE', ink: '#577328' },
+        rock:     { bg: '#F4F1E8', border: '#DFD6C0', ink: '#736544' },
+        ghost:    { bg: '#F0EEF7', border: '#D4CEE8', ink: '#554A82' },
+        dragon:   { bg: '#EEEFF9', border: '#CCCFE9', ink: '#444A94' },
+        dark:     { bg: '#ECEEF2', border: '#D1D5DE', ink: '#3F4756' },
+        steel:    { bg: '#EEF2F5', border: '#CFD9E0', ink: '#4B6070' },
+        fairy:    { bg: '#FCF0F4', border: '#F0CFD9', ink: '#994865' }
+      };
+
+      // Pokémon Sleep Dex Dictionary: Japanese Name -> [National Dex #, Type]
+      const POKE_DEX = {
+        'フシギダネ': [1, 'grass'], 'フシギソウ': [2, 'grass'], 'フシギバナ': [3, 'grass'],
+        'ヒトカゲ': [4, 'fire'], 'リザード': [5, 'fire'], 'リザードン': [6, 'fire'],
+        'ゼニガメ': [7, 'water'], 'カメール': [8, 'water'], 'カメックス': [9, 'water'],
+        'キャタピー': [10, 'bug'], 'トランセル': [11, 'bug'], 'バタフリー': [12, 'bug'],
+        'コラッタ': [19, 'normal'], 'ラッタ': [20, 'normal'],
+        'アーボ': [23, 'poison'], 'アーボック': [24, 'poison'],
+        'ピカチュウ': [25, 'electric'], 'ライチュウ': [26, 'electric'],
+        'ピッピ': [35, 'fairy'], 'ピクシー': [36, 'fairy'],
+        'ロコン': [37, 'fire'], 'キュウコン': [38, 'fire'],
+        'アローラロコン': [37, 'ice'], 'アローラキュウコン': [38, 'ice'],
+        'プリン': [39, 'fairy'], 'プクリン': [40, 'fairy'],
+        'ディグダ': [50, 'ground'], 'ダグトリオ': [51, 'ground'],
+        'ニャース': [52, 'normal'], 'ペルシアン': [53, 'normal'],
+        'コダック': [54, 'water'], 'ゴルダック': [55, 'water'],
+        'マンキー': [56, 'fighting'], 'オコリザル': [57, 'fighting'],
+        'ガーディ': [58, 'fire'], 'ウインディ': [59, 'fire'],
+        'ヒスイガーディ': [58, 'fire'], 'ヒスイウインディ': [59, 'fire'],
+        'マダツボミ': [69, 'grass'], 'ウツドン': [70, 'grass'], 'ウツボット': [71, 'grass'],
+        'イシツブテ': [74, 'rock'], 'ゴローン': [75, 'rock'], 'ゴローニャ': [76, 'rock'],
+        'ヤドン': [79, 'water'], 'ヤドラン': [80, 'water'],
+        'コイル': [81, 'steel'], 'レアコイル': [82, 'steel'],
+        'ドードー': [84, 'flying'], 'ドードリオ': [85, 'flying'],
+        'ゴース': [92, 'ghost'], 'ゴースト': [93, 'ghost'], 'ゲンガー': [94, 'ghost'],
+        'イワーク': [95, 'rock'], 'カラカラ': [104, 'ground'], 'ガラガラ': [105, 'ground'],
+        'ラッキー': [113, 'normal'], 'ガルーラ': [115, 'normal'],
+        'バリヤード': [122, 'psychic'], 'カイロス': [127, 'bug'],
+        'メタモン': [132, 'normal'],
+        'イーブイ': [133, 'normal'], 'シャワーズ': [134, 'water'], 'サンダース': [135, 'electric'],
+        'ブースター': [136, 'fire'],
+        'ミニリュウ': [147, 'dragon'], 'ハクリュー': [148, 'dragon'], 'カイリュー': [149, 'dragon'],
+        'ミュウツー': [150, 'psychic'], 'ミュウ': [151, 'psychic'],
+        'チコリータ': [152, 'grass'], 'ベイリーフ': [153, 'grass'], 'メガニウム': [154, 'grass'],
+        'ヒノアラシ': [155, 'fire'], 'マグマラシ': [156, 'fire'], 'バクフーン': [157, 'fire'],
+        'ワニノコ': [158, 'water'], 'アリゲイツ': [159, 'water'], 'オーダイル': [160, 'water'],
+        'ピチュー': [172, 'electric'], 'ピィ': [173, 'fairy'], 'ププリン': [174, 'fairy'],
+        'トゲピー': [175, 'fairy'], 'トゲチック': [176, 'fairy'],
+        'メリープ': [179, 'electric'], 'モココ': [180, 'electric'], 'デンリュウ': [181, 'electric'],
+        'ウソッキー': [185, 'rock'],
+        'ウパー': [194, 'water'], 'ヌオー': [195, 'water'],
+        'パルデアウパー': [194, 'poison'],
+        'エーフィ': [196, 'psychic'], 'ブラッキー': [197, 'dark'],
+        'ヤミカラス': [198, 'dark'], 'ヤドキング': [199, 'water'],
+        'ソーナンス': [202, 'psychic'], 'ハガネール': [208, 'steel'],
+        'ヘラクロス': [214, 'bug'], 'ニューラ': [215, 'dark'],
+        'デルビル': [228, 'dark'], 'ヘルガー': [229, 'dark'],
+        'デリバード': [225, 'flying'],
+        'ライコウ': [243, 'electric'], 'エンテイ': [244, 'fire'], 'スイクン': [245, 'water'],
+        'ヨーギラス': [246, 'rock'], 'サナギラス': [247, 'rock'], 'バンギラス': [248, 'dark'],
+        'キモリ': [252, 'grass'], 'ジュプトル': [253, 'grass'], 'ジュカイン': [254, 'grass'],
+        'アチャモ': [255, 'fire'], 'ワカシャモ': [256, 'fire'], 'バシャーモ': [257, 'fighting'],
+        'ミズゴロウ': [258, 'water'], 'ヌマクロー': [259, 'water'], 'ラグラージ': [260, 'ground'],
+        'ラルトス': [280, 'psychic'], 'キルリア': [281, 'psychic'], 'サーナイト': [282, 'psychic'],
+        'ナマケロ': [287, 'normal'], 'ヤルキモノ': [288, 'normal'], 'ケッキング': [289, 'normal'],
+        'ヤミラミ': [302, 'dark'], 'クチート': [303, 'steel'],
+        'ココドラ': [304, 'steel'], 'コドラ': [305, 'steel'], 'ボスゴドラ': [306, 'steel'],
+        'プラスル': [311, 'electric'], 'マイナン': [312, 'electric'],
+        'ゴクリン': [316, 'poison'], 'マルノーム': [317, 'poison'],
+        'チルット': [333, 'flying'], 'チルタリス': [334, 'dragon'],
+        'カゲボウズ': [353, 'ghost'], 'ジュペッタ': [354, 'ghost'],
+        'アブソル': [359, 'dark'], 'ソーナノ': [360, 'psychic'],
+        'タマザラシ': [363, 'ice'], 'トドグラー': [364, 'ice'], 'トドゼルガ': [365, 'ice'],
+        'タツベイ': [371, 'dragon'], 'コモルー': [372, 'dragon'], 'ボーマンダ': [373, 'flying'],
+        'ラティアス': [380, 'dragon'], 'ラティオス': [381, 'dragon'],
+        'コリンク': [403, 'electric'], 'ルクシオ': [404, 'electric'], 'レントラー': [405, 'electric'],
+        'フワンテ': [425, 'ghost'], 'フワライド': [426, 'ghost'],
+        'ドンカラス': [430, 'dark'], 'ウソハチ': [438, 'rock'], 'マネネ': [439, 'psychic'],
+        'ピンプク': [440, 'normal'], 'ハピナス': [242, 'normal'],
+        'リオル': [447, 'fighting'], 'ルカリオ': [448, 'fighting'],
+        'グレッグル': [453, 'poison'], 'ドクロッグ': [454, 'poison'],
+        'ユキカブリ': [459, 'ice'], 'ユキノオー': [460, 'ice'],
+        'マニューラ': [461, 'dark'], 'ジバコイル': [462, 'steel'],
+        'トゲキッス': [468, 'fairy'], 'リーフィア': [470, 'grass'], 'グレイシア': [471, 'ice'],
+        'エルレイド': [475, 'fighting'],
+        'クレセリア': [488, 'psychic'], 'ダークライ': [491, 'dark'],
+        'ムンナ': [517, 'psychic'], 'ムシャーナ': [518, 'psychic'],
+        'ワシボン': [627, 'flying'], 'ウォーグル': [628, 'flying'],
+        'ニンフィア': [700, 'fairy'], 'デデンネ': [702, 'electric'],
+        'アゴジムシ': [736, 'bug'], 'デンヂムシ': [737, 'bug'], 'クワガノン': [738, 'bug'],
+        'ヌイコグマ': [759, 'fighting'], 'キテルグマ': [760, 'fighting'],
+        'キュワワー': [764, 'fairy'], 'ミミッキュ': [778, 'ghost'],
+        'ウッウ': [845, 'flying'],
+        'ニャオハ': [906, 'grass'], 'ニャローテ': [907, 'grass'], 'マスカーニャ': [908, 'dark'],
+        'ホゲータ': [909, 'fire'], 'アチゲータ': [910, 'fire'], 'ラウドボーン': [911, 'ghost'],
+        'クワッス': [912, 'water'], 'ウェルカモ': [913, 'water'], 'ウェーニバル': [914, 'fighting'],
+        'パモ': [921, 'electric'], 'パモット': [922, 'electric'], 'パーモット': [923, 'electric'],
+        'ドオー': [980, 'poison']
+      };
+
+      const MODE_PRESETS = {
+        holiday: { label: 'ホリデー 5倍', expMult: 2, shardMult: 5, defaultCap: 3500, pillClass: '' },
+        mini:    { label: 'ミニ 4倍',     expMult: 2, shardMult: 4, defaultCap: 350,  pillClass: 'mini' },
+        normal:  { label: '通常 1倍',     expMult: 1, shardMult: 1, defaultCap: 0,    pillClass: 'normal' }
+      };
+
+      const STORAGE_KEY = 'pokesleep_holiday_candy_v1';
+
+      // ============================================================
+      // 2. Calculation & Lookup Helpers
+      // ============================================================
+      function getCandyExp(lv, nature, expMult) {
+        let base;
+        if (lv < 25) {
+          base = nature === 'up' ? 47 : nature === 'down' ? 33 : 40;
+        } else if (lv < 30) {
+          base = nature === 'up' ? 41 : nature === 'down' ? 29 : 35;
+        } else {
+          base = nature === 'up' ? 30 : nature === 'down' ? 21 : 25;
+        }
+        return base * expMult;
+      }
+
+      function getNextExpMax(expType, lv) {
+        const table = EXP_TABLE[expType] || EXP_TABLE.normal;
+        const safeLv = Math.max(1, Math.min(MAX_LEVEL - 1, Math.floor(lv) || 1));
+        return table[safeLv];
+      }
+
+      function simulatePokemon(item, modeCfg) {
+        const expType = EXP_TABLE[item.expType] ? item.expType : 'normal';
+        const table = EXP_TABLE[expType];
+        const startLv = Math.max(1, Math.min(MAX_LEVEL - 1, Math.floor(Number(item.currentLv)) || 1));
+        const maxRem = table[startLv];
+        let rem = Number(item.remExp);
+        if (!Number.isFinite(rem) || rem <= 0) rem = maxRem;
+        rem = Math.min(maxRem, Math.max(1, Math.floor(rem)));
+
+        let lv = startLv;
+        let usedCandies = 0;
+        let unusedCandies = 0;
+        let shards = 0;
+
+        if (item.inputMode === 'targetLv') {
+          const targetLv = Math.max(startLv, Math.min(MAX_LEVEL, Math.floor(Number(item.targetLv)) || startLv));
+          while (lv < targetLv) {
+            shards += SHARD_COST[lv] * modeCfg.shardMult;
+            usedCandies++;
+            const gain = getCandyExp(lv, item.nature, modeCfg.expMult);
+            rem -= gain;
+            while (rem <= 0 && lv < MAX_LEVEL) {
+              const overflow = -rem;
+              lv++;
+              if (lv >= MAX_LEVEL) {
+                rem = 0;
+                break;
+              }
+              rem = table[lv] - overflow;
+            }
+          }
+        } else {
+          const reqCandies = Math.max(0, Math.min(99999, Math.floor(Number(item.candies)) || 0));
+          for (let i = 0; i < reqCandies; i++) {
+            if (lv >= MAX_LEVEL) {
+              unusedCandies = reqCandies - usedCandies;
+              break;
+            }
+            shards += SHARD_COST[lv] * modeCfg.shardMult;
+            usedCandies++;
+            const gain = getCandyExp(lv, item.nature, modeCfg.expMult);
+            rem -= gain;
+            while (rem <= 0 && lv < MAX_LEVEL) {
+              const overflow = -rem;
+              lv++;
+              if (lv >= MAX_LEVEL) {
+                rem = 0;
+                break;
+              }
+              rem = table[lv] - overflow;
+            }
+          }
+        }
+
+        return {
+          startLv,
+          endLv: lv,
+          lvGain: lv - startLv,
+          endRemExp: lv >= MAX_LEVEL ? 0 : rem,
+          usedCandies,
+          unusedCandies,
+          shards,
+          isMax: lv >= MAX_LEVEL
+        };
+      }
+
+      const SORTED_DEX_KEYS = Object.keys(POKE_DEX).sort((a, b) => b.length - a.length);
+      const SORTED_SPECIAL_KEYS = Object.keys(SPECIAL_EXP_MAP).sort((a, b) => b.length - a.length);
+
+      function lookupDexInfo(name) {
+        if (!name) return null;
+        const t = name.trim();
+        if (POKE_DEX[t]) return { dex: POKE_DEX[t][0], type: POKE_DEX[t][1] };
+        for (const k of SORTED_DEX_KEYS) {
+          if (t.includes(k)) return { dex: POKE_DEX[k][0], type: POKE_DEX[k][1] };
+        }
+        return null;
+      }
+
+      function detectExpTypeByName(name) {
+        if (!name) return null;
+        const t = name.trim();
+        if (SPECIAL_EXP_MAP[t]) return SPECIAL_EXP_MAP[t];
+        for (const k of SORTED_SPECIAL_KEYS) {
+          if (t.includes(k)) return SPECIAL_EXP_MAP[k];
+        }
+        return null;
+      }
+
+      function getHeaderTheme(item) {
+        const info = lookupDexInfo(item.name);
+        if (info && TYPE_THEMES[info.type]) return TYPE_THEMES[info.type];
+        // Fallback subtle tint by EXP type if unknown nickname
+        if (item.expType === 'mythic') return TYPE_THEMES.psychic;
+        if (item.expType === 'legend') return TYPE_THEMES.fire;
+        if (item.expType === 'pseudo') return TYPE_THEMES.electric;
+        return TYPE_THEMES.normal;
+      }
+
+      // ============================================================
+      // 3. State Management
+      // ============================================================
+      function makeId() {
+        return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function createSampleState() {
+        return {
+          mode: 'holiday',
+          customCap: 3500,
+          filter: 'all',
+          sortKey: 'added',
+          sortDir: 'desc',
+          items: [
+            {
+              id: makeId(),
+              name: 'バンギラス',
+              expType: 'pseudo',
+              nature: 'down',
+              currentLv: 32,
+              remExp: 1149,
+              inputMode: 'targetLv',
+              candies: 500,
+              targetLv: 50,
+              done: false,
+              collapsed: false,
+              order: 1
+            },
+            {
+              id: makeId(),
+              name: 'カイリュー',
+              expType: 'pseudo',
+              nature: 'neutral',
+              currentLv: 41,
+              remExp: 1392,
+              inputMode: 'candies',
+              candies: 500,
+              targetLv: 55,
+              done: true,
+              collapsed: false,
+              order: 2
+            },
+            {
+              id: makeId(),
+              name: 'デデンネ',
+              expType: 'normal',
+              nature: 'up',
+              currentLv: 24,
+              remExp: 600,
+              inputMode: 'targetLv',
+              candies: 300,
+              targetLv: 50,
+              done: false,
+              collapsed: false,
+              order: 3
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.items)) {
+              const items = parsed.items.map((it, idx) => ({
+                ...it,
+                collapsed: Boolean(it.collapsed),
+                order: Number.isFinite(Number(it.order)) ? Number(it.order) : (idx + 1)
+              }));
+              return {
+                mode: MODE_PRESETS[parsed.mode] ? parsed.mode : 'holiday',
+                customCap: Number.isFinite(Number(parsed.customCap)) ? Number(parsed.customCap) : 3500,
+                filter: ['all', 'todo', 'done'].includes(parsed.filter) ? parsed.filter : 'all',
+                sortKey: ['added', 'level', 'name', 'dex'].includes(parsed.sortKey) ? parsed.sortKey : 'added',
+                sortDir: parsed.sortDir === 'asc' ? 'asc' : 'desc',
+                items
+              };
+            }
+          }
+        } catch (e) {
+          // Storage fallback
+        }
+        return createSampleState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      let state = loadState();
+
+      // ============================================================
+      // 4. UI Helpers & Formatting
+      // ============================================================
+      function fmt(n) {
+        return Number(n || 0).toLocaleString('ja-JP');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function populateDatalist() {
+        const dl = document.getElementById('pokemonNameList');
+        const names = Object.keys(POKE_DEX);
+        dl.innerHTML = names.map(n => `<option value="${n}"></option>`).join('');
+      }
+
+      // ============================================================
+      // 5. Rendering
+      // ============================================================
+      function updateSummary() {
+        const modeCfg = MODE_PRESETS[state.mode] || MODE_PRESETS.holiday;
+        const cap = Math.max(0, Math.floor(Number(state.customCap) || 0));
+
+        let totalCandies = 0;
+        let doneCandies = 0;
+        let totalShards = 0;
+        let doneShards = 0;
+        let doneCount = 0;
+
+        for (const item of state.items) {
+          const res = simulatePokemon(item, modeCfg);
+          totalCandies += res.usedCandies;
+          totalShards += res.shards;
+          if (item.done) {
+            doneCandies += res.usedCandies;
+            doneShards += res.shards;
+            doneCount++;
+          }
+        }
+
+        const todoCandies = totalCandies - doneCandies;
+        const todoShards = totalShards - doneShards;
+        const isOver = cap > 0 && totalCandies > cap;
+
+        const candyCard = document.getElementById('candySummaryCard');
+        const modePill = document.getElementById('activeModePill');
+        const totalCandyEl = document.getElementById('totalCandyVal');
+        const denomEl = document.getElementById('candyCapDenom');
+        const remBadge = document.getElementById('candyRemBadge');
+        const fillEl = document.getElementById('candyProgressFill');
+
+        candyCard.classList.toggle('over-budget', isOver);
+        modePill.textContent = modeCfg.label;
+        modePill.className = 'mode-pill' + (modeCfg.pillClass ? ' ' + modeCfg.pillClass : '');
+
+        totalCandyEl.textContent = fmt(totalCandies);
+        totalCandyEl.classList.toggle('over', isOver);
+
+        if (cap > 0) {
+          denomEl.textContent = '/ ' + fmt(cap);
+          const diff = cap - totalCandies;
+          remBadge.textContent = isOver ? ('超過 +' + fmt(Math.abs(diff))) : ('残り ' + fmt(diff));
+          remBadge.classList.toggle('over', isOver);
+          const pct = Math.min(100, (totalCandies / cap) * 100);
+          fillEl.style.width = pct.toFixed(1) + '%';
+          fillEl.classList.toggle('over', isOver);
+        } else {
+          denomEl.textContent = '個';
+          remBadge.textContent = '上限なし';
+          remBadge.classList.remove('over');
+          fillEl.style.width = totalCandies > 0 ? '100%' : '0%';
+          fillEl.classList.remove('over');
+        }
+
+        document.getElementById('doneCandyVal').textContent = fmt(doneCandies);
+        document.getElementById('todoCandyVal').textContent = fmt(todoCandies);
+        document.getElementById('totalShardVal').textContent = fmt(totalShards);
+        document.getElementById('doneShardVal').textContent = fmt(doneShards);
+        document.getElementById('todoShardVal').textContent = fmt(todoShards);
+
+        const totalCount = state.items.length;
+        const todoCount = totalCount - doneCount;
+        document.getElementById('filterAll').textContent = `All (${totalCount})`;
+        document.getElementById('filterTodo').textContent = `Todo (${todoCount})`;
+        document.getElementById('filterDone').textContent = `Done (${doneCount})`;
+      }
+
+      function applyCardHeaderTheme(cardEl, item) {
+        const theme = getHeaderTheme(item);
+        cardEl.style.setProperty('--hdr-bg', theme.bg);
+        cardEl.style.setProperty('--hdr-border', theme.border);
+        cardEl.style.setProperty('--hdr-ink', theme.ink);
+      }
+
+      function updateCardInPlace(cardEl, item) {
+        const modeCfg = MODE_PRESETS[state.mode] || MODE_PRESETS.holiday;
+        const res = simulatePokemon(item, modeCfg);
+        const maxRem = getNextExpMax(item.expType, item.currentLv);
+
+        applyCardHeaderTheme(cardEl, item);
+
+        const expSelect = cardEl.querySelector('.exp-type-select');
+        expSelect.value = item.expType;
+        expSelect.className = 'exp-type-select type-' + item.expType;
+
+        const collapsedLvText = cardEl.querySelector('.collapsed-lv-text');
+        if (collapsedLvText) collapsedLvText.textContent = `Lv.${res.startLv}`;
+
+        const natureSelect = cardEl.querySelector('.nature-select');
+        if (natureSelect) {
+          natureSelect.value = item.nature;
+          natureSelect.className = 'nature-select' + (item.nature === 'up' ? ' nat-up' : item.nature === 'down' ? ' nat-down' : '');
+        }
+
+        const maxHint = cardEl.querySelector('.rem-max-hint');
+        if (maxHint) maxHint.textContent = `/${fmt(maxRem)}`;
+
+        // Result strip
+        cardEl.querySelector('.res-lv-start').textContent = `Lv.${res.startLv}`;
+        cardEl.querySelector('.res-lv-end').textContent = `Lv.${res.endLv}`;
+        const gainEl = cardEl.querySelector('.res-lv-gain');
+        gainEl.textContent = res.lvGain > 0 ? `+${res.lvGain}` : '±0';
+
+        const subEl = cardEl.querySelector('.res-sub');
+        if (res.isMax) {
+          if (res.unusedCandies > 0) {
+            subEl.textContent = `Lv.70 上限到達（余剰アメ ${fmt(res.unusedCandies)}個）`;
+            subEl.className = 'res-sub warn tabular';
+          } else {
+            subEl.textContent = 'Lv.70 上限到達 (MAX)';
+            subEl.className = 'res-sub tabular';
+          }
+        } else {
+          subEl.textContent = `次Lvまで残り ${fmt(res.endRemExp)} EXP`;
+          subEl.className = 'res-sub tabular';
+        }
+
+        cardEl.querySelector('.res-shards-num').textContent = fmt(res.shards);
+        cardEl.querySelector('.res-candy-used').textContent = `アメ ${fmt(res.usedCandies)}個使用`;
+
+        if (item.inputMode === 'targetLv') {
+          cardEl.querySelectorAll('.target-chip').forEach(btn => {
+            const t = Number(btn.dataset.target);
+            btn.classList.toggle('active-target', Number(item.targetLv) === t);
+            btn.disabled = t <= res.startLv;
+            btn.style.opacity = t <= res.startLv ? '0.4' : '1';
+          });
+        }
+      }
+
+      function buildCardElement(item) {
+        const card = document.createElement('article');
+        card.className = 'poke-card'
+          + (item.done ? ' is-done' : '')
+          + (item.collapsed ? ' is-collapsed' : '');
+        card.dataset.id = item.id;
+
+        const maxRem = getNextExpMax(item.expType, item.currentLv);
+        const planControlHtml = item.inputMode === 'targetLv'
+          ? `
+            <div class="plan-input-row">
+              <div class="input-box">
+                <span class="input-prefix">目標Lv.</span>
+                <input type="number" inputmode="numeric" min="${Math.min(MAX_LEVEL, (Number(item.currentLv) || 1) + 1)}" max="${MAX_LEVEL}" class="num-input target-lv-input" value="${item.targetLv}" aria-label="目標レベル" />
+              </div>
+              <div class="quick-chips">
+                <button type="button" class="chip-btn target-chip" data-target="30">30</button>
+                <button type="button" class="chip-btn target-chip" data-target="50">50</button>
+                <button type="button" class="chip-btn target-chip" data-target="60">60</button>
+                <button type="button" class="chip-btn target-chip" data-target="70">70</button>
+              </div>
+            </div>
+          `
+          : `
+            <div class="plan-input-row">
+              <div class="input-box">
+                <input type="number" inputmode="numeric" min="0" max="99999" class="num-input candy-input" value="${item.candies}" aria-label="使うアメの数" />
+                <span class="input-suffix">個</span>
+              </div>
+              <div class="quick-chips">
+                <button type="button" class="chip-btn candy-step" data-delta="-50">-50</button>
+                <button type="button" class="chip-btn candy-step" data-delta="-10">-10</button>
+                <button type="button" class="chip-btn candy-step" data-delta="10">+10</button>
+                <button type="button" class="chip-btn candy-step" data-delta="50">+50</button>
+              </div>
+            </div>
+          `;
+
+        card.innerHTML = `
+          <div class="card-header">
+            <button type="button" class="collapse-btn" title="${item.collapsed ? '開く' : '畳む'}" aria-label="${item.collapsed ? 'カードを開く' : 'カードを畳む'}" aria-expanded="${item.collapsed ? 'false' : 'true'}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <input type="text" list="pokemonNameList" class="name-input" value="${escapeHtml(item.name)}" placeholder="ポケモン名を入力" aria-label="ポケモン名" />
+            <span class="collapsed-lv-pill tabular">
+              ${item.done ? '<span class="collapsed-done-dot" aria-label="完了">✓</span>' : ''}
+              <span class="collapsed-lv-text">Lv.${item.currentLv}</span>
+            </span>
+            <select class="exp-type-select type-${item.expType}" aria-label="経験値タイプ">
+              <option value="normal" ${item.expType === 'normal' ? 'selected' : ''}>通常 1.0×</option>
+              <option value="pseudo" ${item.expType === 'pseudo' ? 'selected' : ''}>600族 1.5×</option>
+              <option value="legend" ${item.expType === 'legend' ? 'selected' : ''}>伝説 1.8×</option>
+              <option value="mythic" ${item.expType === 'mythic' ? 'selected' : ''}>幻 2.2×</option>
+            </select>
+            <button type="button" class="icon-btn danger delete-btn" title="削除" aria-label="このポケモンを削除">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+            </button>
+          </div>
+
+          <div class="card-body">
+            <div class="stats-row">
+              <div class="field">
+                <label class="field-label"><span>現在Lv</span></label>
+                <div class="input-box">
+                  <span class="input-prefix">Lv.</span>
+                  <input type="number" inputmode="numeric" min="1" max="69" class="num-input cur-lv-input" value="${item.currentLv}" aria-label="現在レベル" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label"><span>次Lv残りEXP</span><small class="rem-max-hint">/${fmt(maxRem)}</small></label>
+                <div class="input-box">
+                  <input type="number" inputmode="numeric" min="1" max="${maxRem}" class="num-input rem-exp-input" value="${item.remExp}" aria-label="次のレベルまでの残りEXP" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label"><span>せいかく補正</span></label>
+                <select class="nature-select ${item.nature === 'up' ? 'nat-up' : item.nature === 'down' ? 'nat-down' : ''}" aria-label="せいかくEXP補正">
+                  <option value="up" ${item.nature === 'up' ? 'selected' : ''}>上昇 ↑</option>
+                  <option value="neutral" ${item.nature === 'neutral' ? 'selected' : ''}>通常</option>
+                  <option value="down" ${item.nature === 'down' ? 'selected' : ''}>下降 ↓</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="plan-box">
+              <div class="mode-switch" role="tablist" aria-label="育成指定方式">
+                <button type="button" class="mode-switch-btn ${item.inputMode === 'candies' ? 'active' : ''}" data-planmode="candies">アメ数で指定</button>
+                <button type="button" class="mode-switch-btn ${item.inputMode === 'targetLv' ? 'active' : ''}" data-planmode="targetLv">目標Lvで指定</button>
+              </div>
+              ${planControlHtml}
+            </div>
+
+            <div class="result-strip">
+              <div class="res-left">
+                <div class="res-lv-line tabular">
+                  <span class="res-lv-start">Lv.${item.currentLv}</span>
+                  <span class="res-arrow">→</span>
+                  <span class="res-lv-end">Lv.${item.currentLv}</span>
+                  <span class="res-lv-gain">+0</span>
+                </div>
+                <div class="res-sub tabular">次Lvまで残り 0 EXP</div>
+              </div>
+              <div class="res-right tabular">
+                <div class="res-shards">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <polygon points="12,3.4 4.8,12 12,12" fill="#FFF269"/>
+                    <polygon points="12,3.4 19.2,12 12,12" fill="#FFD13B"/>
+                    <polygon points="12,20.6 4.8,12 12,12" fill="#FFA726"/>
+                    <polygon points="12,20.6 19.2,12 12,12" fill="#EB7B14"/>
+                    <path d="M12 2.4L20.4 12L12 21.6L3.6 12Z" fill="none" stroke="#B85D0E" stroke-width="1.6" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="res-shards-num">0</span>
+                </div>
+                <div class="res-candy-used">アメ 0個使用</div>
+              </div>
+            </div>
+
+            <button type="button" class="done-btn ${item.done ? 'checked' : ''}" aria-pressed="${item.done ? 'true' : 'false'}">
+              ${item.done
+                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> アメブ完了済み'
+                : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle></svg> アメブ完了にする'}
+            </button>
+          </div>
+        `;
+
+        attachCardListeners(card, item);
+        updateCardInPlace(card, item);
+        return card;
+      }
+
+      function attachCardListeners(card, item) {
+        const collapseBtn = card.querySelector('.collapse-btn');
+        const nameInput = card.querySelector('.name-input');
+        const expSelect = card.querySelector('.exp-type-select');
+        const natureSelect = card.querySelector('.nature-select');
+        const curLvInput = card.querySelector('.cur-lv-input');
+        const remExpInput = card.querySelector('.rem-exp-input');
+
+        collapseBtn.addEventListener('click', () => {
+          item.collapsed = !item.collapsed;
+          card.classList.toggle('is-collapsed', item.collapsed);
+          collapseBtn.setAttribute('aria-expanded', item.collapsed ? 'false' : 'true');
+          collapseBtn.title = item.collapsed ? '開く' : '畳む';
+          saveState();
+        });
+
+        nameInput.addEventListener('input', () => {
+          item.name = nameInput.value;
+          const detected = detectExpTypeByName(item.name);
+          if (detected && item.expType !== detected) {
+            item.expType = detected;
+            item.remExp = getNextExpMax(item.expType, item.currentLv);
+            remExpInput.value = item.remExp;
+            remExpInput.max = item.remExp;
+          }
+          saveState();
+          updateCardInPlace(card, item);
+          updateSummary();
+        });
+
+        expSelect.addEventListener('change', () => {
+          item.expType = expSelect.value;
+          const newMax = getNextExpMax(item.expType, item.currentLv);
+          item.remExp = newMax;
+          remExpInput.value = newMax;
+          remExpInput.max = newMax;
+          saveState();
+          updateCardInPlace(card, item);
+          updateSummary();
+        });
+
+        natureSelect.addEventListener('change', () => {
+          item.nature = natureSelect.value;
+          saveState();
+          updateCardInPlace(card, item);
+          updateSummary();
+        });
+
+        curLvInput.addEventListener('input', () => {
+          const val = parseInt(curLvInput.value, 10);
+          if (!Number.isFinite(val)) return;
+          const clamped = Math.max(1, Math.min(MAX_LEVEL - 1, val));
+          item.currentLv = clamped;
+          const newMax = getNextExpMax(item.expType, clamped);
+          item.remExp = newMax;
+          remExpInput.value = newMax;
+          remExpInput.max = newMax;
+          if (item.targetLv <= clamped) {
+            item.targetLv = Math.min(MAX_LEVEL, clamped + 1);
+            const tInput = card.querySelector('.target-lv-input');
+            if (tInput) tInput.value = item.targetLv;
+          }
+          saveState();
+          updateCardInPlace(card, item);
+          updateSummary();
+        });
+
+        curLvInput.addEventListener('blur', () => {
+          const clamped = Math.max(1, Math.min(MAX_LEVEL - 1, parseInt(curLvInput.value, 10) || 1));
+          item.currentLv = clamped;
+          curLvInput.value = clamped;
+          saveState();
+          updateCardInPlace(card, item);
+          updateSummary();
+        });
+
+        remExpInput.addEventListener('input', () => {
+          const val = parseInt(remExpInput.value, 10);
+          if (!Number.isFinite(val)) return;
+          const maxRem = getNextExpMax(item.expType, item.currentLv);
+          item.remExp = Math.max(1, Math.min(maxRem, val));
+          saveState();
+          updateCardInPlace(card, item);
+          updateSummary();
+        });
+
+        remExpInput.addEventListener('blur', () => {
+          const maxRem = getNextExpMax(item.expType, item.currentLv);
+          const val = parseInt(remExpInput.value, 10);
+          item.remExp = (!Number.isFinite(val) || val <= 0) ? maxRem : Math.min(maxRem, val);
+          remExpInput.value = item.remExp;
+          saveState();
+          updateCardInPlace(card, item);
+          updateSummary();
+        });
+
+        card.querySelectorAll('.mode-switch-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nextMode = btn.dataset.planmode;
+            if (item.inputMode === nextMode) return;
+            const modeCfg = MODE_PRESETS[state.mode] || MODE_PRESETS.holiday;
+            const currentRes = simulatePokemon(item, modeCfg);
+            if (nextMode === 'candies') {
+              item.candies = currentRes.usedCandies;
+            } else {
+              item.targetLv = Math.max(Math.min(MAX_LEVEL, currentRes.endLv), Math.min(MAX_LEVEL, item.currentLv + 1));
+            }
+            item.inputMode = nextMode;
+            saveState();
+            renderCards();
+          });
+        });
+
+        const candyInput = card.querySelector('.candy-input');
+        if (candyInput) {
+          candyInput.addEventListener('input', () => {
+            const val = parseInt(candyInput.value, 10);
+            item.candies = Number.isFinite(val) && val >= 0 ? Math.min(99999, val) : 0;
+            saveState();
+            updateCardInPlace(card, item);
+            updateSummary();
+          });
+          candyInput.addEventListener('blur', () => {
+            candyInput.value = item.candies;
+          });
+          card.querySelectorAll('.candy-step').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const delta = parseInt(btn.dataset.delta, 10);
+              item.candies = Math.max(0, Math.min(99999, (Number(item.candies) || 0) + delta));
+              candyInput.value = item.candies;
+              saveState();
+              updateCardInPlace(card, item);
+              updateSummary();
+            });
+          });
+        }
+
+        const targetInput = card.querySelector('.target-lv-input');
+        if (targetInput) {
+          targetInput.addEventListener('input', () => {
+            const val = parseInt(targetInput.value, 10);
+            if (!Number.isFinite(val)) return;
+            item.targetLv = Math.max(item.currentLv, Math.min(MAX_LEVEL, val));
+            saveState();
+            updateCardInPlace(card, item);
+            updateSummary();
+          });
+          targetInput.addEventListener('blur', () => {
+            const val = parseInt(targetInput.value, 10);
+            item.targetLv = Math.max(item.currentLv, Math.min(MAX_LEVEL, Number.isFinite(val) ? val : item.currentLv));
+            targetInput.value = item.targetLv;
+            saveState();
+            updateCardInPlace(card, item);
+            updateSummary();
+          });
+          card.querySelectorAll('.target-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const t = parseInt(btn.dataset.target, 10);
+              if (t <= item.currentLv) return;
+              item.targetLv = t;
+              targetInput.value = t;
+              saveState();
+              updateCardInPlace(card, item);
+              updateSummary();
+            });
+          });
+        }
+
+        card.querySelector('.done-btn').addEventListener('click', () => {
+          item.done = !item.done;
+          saveState();
+          renderCards();
+          showToast(item.done ? `${item.name || 'ポケモン'}を完了済みにしました` : `${item.name || 'ポケモン'}を未完了に戻しました`);
+        });
+
+        card.querySelector('.delete-btn').addEventListener('click', () => {
+          state.items = state.items.filter(x => x.id !== item.id);
+          saveState();
+          renderCards();
+          showToast('ポケモンを削除しました');
+        });
+      }
+
+      function getSortedVisibleItems() {
+        const filtered = state.items.filter(item => {
+          if (state.filter === 'todo') return !item.done;
+          if (state.filter === 'done') return item.done;
+          return true;
+        });
+
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        const key = state.sortKey;
+
+        return filtered.slice().sort((a, b) => {
+          let cmp = 0;
+          if (key === 'level') {
+            cmp = (Number(a.currentLv) || 0) - (Number(b.currentLv) || 0);
+          } else if (key === 'name') {
+            cmp = String(a.name || '').localeCompare(String(b.name || ''), 'ja');
+          } else if (key === 'dex') {
+            const infoA = lookupDexInfo(a.name);
+            const infoB = lookupDexInfo(b.name);
+            const dexA = infoA ? infoA.dex : 99999;
+            const dexB = infoB ? infoB.dex : 99999;
+            if (dexA === 99999 && dexB !== 99999) return 1;
+            if (dexB === 99999 && dexA !== 99999) return -1;
+            cmp = dexA - dexB;
+          } else {
+            cmp = (Number(a.order) || 0) - (Number(b.order) || 0);
+          }
+          if (cmp !== 0) return cmp * dir;
+          return (Number(a.order) || 0) - (Number(b.order) || 0);
+        });
+      }
+
+      function renderCards() {
+        const grid = document.getElementById('cardGrid');
+        grid.innerHTML = '';
+
+        const visible = getSortedVisibleItems();
+
+        if (visible.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = state.items.length === 0
+            ? `<p>まだポケモンが登録されていません</p><button type="button" class="btn-primary" id="emptyAddBtn">+ 最初のポケモンを追加</button>`
+            : `<p>該当するポケモンはありません</p><button type="button" class="btn-secondary" id="resetFilterBtn">すべて表示する</button>`;
+          grid.appendChild(empty);
+          const emptyAdd = document.getElementById('emptyAddBtn');
+          if (emptyAdd) emptyAdd.addEventListener('click', addNewPokemon);
+          const resetFilter = document.getElementById('resetFilterBtn');
+          if (resetFilter) resetFilter.addEventListener('click', () => setFilter('all'));
+        } else {
+          visible.forEach(item => {
+            grid.appendChild(buildCardElement(item));
+          });
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === state.filter);
+        });
+
+        document.getElementById('sortKeySelect').value = state.sortKey;
+        const dirBtn = document.getElementById('sortDirBtn');
+        dirBtn.textContent = state.sortDir === 'asc' ? '↑' : '↓';
+        dirBtn.title = state.sortDir === 'asc' ? '昇順（クリックで降順）' : '降順（クリックで昇順）';
+
+        updateSummary();
+      }
+
+      function addNewPokemon() {
+        const maxOrder = state.items.reduce((m, it) => Math.max(m, Number(it.order) || 0), 0);
+        const newItem = {
+          id: makeId(),
+          name: '',
+          expType: 'normal',
+          nature: 'neutral',
+          currentLv: 30,
+          remExp: getNextExpMax('normal', 30),
+          inputMode: 'candies',
+          candies: 100,
+          targetLv: 50,
+          done: false,
+          collapsed: false,
+          order: maxOrder + 1
+        };
+        state.items.unshift(newItem);
+        if (state.filter === 'done') state.filter = 'all';
+        saveState();
+        renderCards();
+        const targetCard = document.querySelector(`.poke-card[data-id="${newItem.id}"] .name-input`);
+        if (targetCard) targetCard.focus();
+      }
+
+      function setFilter(f) {
+        state.filter = f;
+        saveState();
+        renderCards();
+      }
+
+      // ============================================================
+      // 6. Settings Modal & Top Controls
+      // ============================================================
+      const modal = document.getElementById('settingsModal');
+      const customCapInput = document.getElementById('customCapInput');
+
+      function syncSettingsModal() {
+        document.querySelectorAll('.preset-card').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === state.mode);
+        });
+        customCapInput.value = state.customCap;
+        document.getElementById('clearConfirmBox').classList.remove('show');
+        document.getElementById('importPanel').style.display = 'none';
+      }
+
+      function openSettings() {
+        syncSettingsModal();
+        modal.classList.add('open');
+      }
+
+      function closeSettings() {
+        modal.classList.remove('open');
+      }
+
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+      document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeSettings();
+      });
+
+      document.querySelectorAll('.preset-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.mode;
+          if (!MODE_PRESETS[mode]) return;
+          state.mode = mode;
+          state.customCap = MODE_PRESETS[mode].defaultCap;
+          saveState();
+          syncSettingsModal();
+          renderCards();
+          showToast(`モードを「${MODE_PRESETS[mode].label}」に変更しました`);
+        });
+      });
+
+      customCapInput.addEventListener('input', () => {
+        const val = parseInt(customCapInput.value, 10);
+        state.customCap = Number.isFinite(val) && val >= 0 ? val : 0;
+        saveState();
+        updateSummary();
+      });
+
+      document.getElementById('copyJsonBtn').addEventListener('click', () => {
+        const json = JSON.stringify(state, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(json).then(() => {
+            showToast('バックアップJSONをコピーしました');
+          }).catch(() => fallbackCopy(json));
+        } else {
+          fallbackCopy(json);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('バックアップJSONをコピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById('toggleImportBtn').addEventListener('click', () => {
+        const panel = document.getElementById('importPanel');
+        panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+      });
+
+      document.getElementById('applyImportBtn').addEventListener('click', () => {
+        const raw = document.getElementById('importTextarea').value.trim();
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.items)) throw new Error('Invalid');
+          state = {
+            mode: MODE_PRESETS[parsed.mode] ? parsed.mode : 'holiday',
+            customCap: Number.isFinite(Number(parsed.customCap)) ? Number(parsed.customCap) : 3500,
+            filter: 'all',
+            sortKey: ['added', 'level', 'name', 'dex'].includes(parsed.sortKey) ? parsed.sortKey : 'added',
+            sortDir: parsed.sortDir === 'asc' ? 'asc' : 'desc',
+            items: parsed.items.map((it, idx) => ({
+              ...it,
+              collapsed: Boolean(it.collapsed),
+              order: Number.isFinite(Number(it.order)) ? Number(it.order) : (idx + 1)
+            }))
+          };
+          saveState();
+          renderCards();
+          closeSettings();
+          showToast('データを復元しました');
+        } catch (e) {
+          showToast('JSONの形式が正しくありません');
+        }
+      });
+
+      document.getElementById('loadSampleBtn').addEventListener('click', () => {
+        state = createSampleState();
+        saveState();
+        renderCards();
+        closeSettings();
+        showToast('サンプルデータを読み込みました');
+      });
+
+      document.getElementById('clearAllTriggerBtn').addEventListener('click', () => {
+        document.getElementById('clearConfirmBox').classList.add('show');
+      });
+
+      document.getElementById('cancelClearBtn').addEventListener('click', () => {
+        document.getElementById('clearConfirmBox').classList.remove('show');
+      });
+
+      document.getElementById('confirmClearBtn').addEventListener('click', () => {
+        state.items = [];
+        saveState();
+        renderCards();
+        closeSettings();
+        showToast('すべてのポケモンを削除しました');
+      });
+
+      document.getElementById('addPokeBtn').addEventListener('click', addNewPokemon);
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+      });
+
+      document.getElementById('sortKeySelect').addEventListener('change', (e) => {
+        state.sortKey = e.target.value;
+        // Default natural direction: dex & name -> asc, level & added -> desc
+        state.sortDir = (state.sortKey === 'dex' || state.sortKey === 'name') ? 'asc' : 'desc';
+        saveState();
+        renderCards();
+      });
+
+      document.getElementById('sortDirBtn').addEventListener('click', () => {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        saveState();
+        renderCards();
+      });
+
+      // Init
+      populateDatalist();
+      renderCards();
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
