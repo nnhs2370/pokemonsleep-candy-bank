@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pokesleep-ame-bank-v1';
+const CACHE_NAME = 'pokesleep-ame-bank-v2';
 const ASSETS = [
   './',
   './index.html',
